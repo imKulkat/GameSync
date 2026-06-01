@@ -1,0 +1,43 @@
+services:
+  gamesync:
+    build: .
+    container_name: gamesync
+    ports:
+      - "8007:8007"
+    volumes:
+      # Edit this file to add/remove games and change server settings
+      - ./config.json:/app/config.json
+      # Drop game save folders in here — one subfolder per game ID
+      # e.g.  ./watches/hollow_knight/  ./watches/stardew_valley/
+      - ./watches:/data/watches
+      # Synced saves land here: ./saves/<hostname>/<game_id>/
+      - ./saves:/data/saves
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8007/api/status')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+# ── CasaOS metadata ────────────────────────────────────────────────────────────
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  main: gamesync
+  author: self
+  category: Entertainment
+  description:
+    en_us: >
+      Game save sync daemon. Drop your game save folders into the watches/
+      directory and GameSync automatically mirrors them to saves/ whenever
+      a file changes. Includes a REST API for status, history, and manual
+      sync triggers.
+  icon: https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/folder-sync.svg
+  tagline:
+    en_us: Automatic game save backup daemon
+  title:
+    en_us: GameSync
+  index: /
+  port_map: "8007"
